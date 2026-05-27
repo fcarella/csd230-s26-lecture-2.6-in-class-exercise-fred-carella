@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 
@@ -20,23 +21,28 @@ public class Lab1Application implements CommandLineRunner {
 	private final TicketRepository ticketRepository;
 	private final ProductRepository productRepository;
 	private final CartRepository cartRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final UserRepository userRepository;
+
+
 
 
 	// Hardened Constructor Injection (Standard for S26)
 	public Lab1Application(BookRepository bookRepository,
-						   MagazineRepository magazineRepository,
-						   DiscMagRepository discMagRepository,
-						   TicketRepository ticketRepository,
-						   ProductRepository productRepository,
-						   CartRepository cartRepository) {
+                           MagazineRepository magazineRepository,
+                           DiscMagRepository discMagRepository,
+                           TicketRepository ticketRepository,
+                           ProductRepository productRepository,
+                           CartRepository cartRepository, PasswordEncoder passwordEncoder, UserRepository userRepository) {
 		this.bookRepository = bookRepository;
 		this.magazineRepository = magazineRepository;
 		this.discMagRepository = discMagRepository;
 		this.ticketRepository = ticketRepository;
 		this.productRepository = productRepository;
 		this.cartRepository = cartRepository;
-
-	}
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
+    }
 
 	public static void main(String[] args) {
 		SpringApplication.run(Lab1Application.class, args);
@@ -134,6 +140,20 @@ public class Lab1Application implements CommandLineRunner {
 			System.out.println("Cart ID: " + c.getId());
 			c.getProducts().forEach(p -> System.out.println(" - Contains: " + p.toString()));
 		});
+
+		// ------------------------------------
+		// CREATE USERS (Lecture 2.6)
+		// ------------------------------------
+
+		// Admin User (Can Add/Edit/Delete)
+		UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+		userRepository.save(admin);
+
+		// Regular User (Can only View/Buy)
+		UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+		userRepository.save(user);
+
+		System.out.println("Default users created: admin/admin and user/user");
 
 
 	}
