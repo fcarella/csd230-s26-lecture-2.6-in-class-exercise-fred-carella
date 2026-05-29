@@ -64,4 +64,18 @@ public class BookController {
 
         return "redirect:/books"; // If book not found, go back to list
     }
+    // 6. VIEW BOOK DETAILS
+    // Accessible by any logged-in user
+    @GetMapping("/{id}")
+    public String getBookById(@PathVariable Long id, Model model) {
+        BookEntity book = bookRepository.findById(id).orElse(null);
+
+        if (book == null) {
+            return "redirect:/books";
+        }
+
+        model.addAttribute("book", book);
+        return "bookDetails"; // Refers to bookDetails.html
+    }
+
 }
